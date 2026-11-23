@@ -4,10 +4,10 @@
 
 本包可以单独使用（当作一个「只做被交代这段活」的模式），但它的两条实际入口都在 Lead 侧：
 
-- Lead 的委派行指名 `qiushi-team-member` → 需要 [dsh-qiushi-team-lead](../dsh-qiushi-team-lead)
-- Lead 的 `qiushi-team-role` 行给队友换纪律 → 同样需要那个包
+- Lead 的 `qiushi-team-role` 行给队友换纪律时从这里读正文 → 需要 [dsh-qiushi-team-lead](../dsh-qiushi-team-lead)
 
-**建议先装本包，再装 Lead 包**：反过来时，Lead 的委派行会指向一个还不存在的预设，委派时才报错。
+**建议先装本包，再装 Lead 包**：Lead 包加载时读取本包的 `text/member-discipline.md`，缺了会直接失败，
+而不是等到委派时才出问题。
 
 装在 **`desktop`** profile，和 `dsh-qiushi-team` 一样。
 

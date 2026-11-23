@@ -8,11 +8,12 @@
 
 ## 谁会用这个预设
 
-两条路都到它：
+本包可以**单独**挂载使用（「只做被交代的这段活」的模式）。Lead 包目前不通过委派行指名它——那条路
+已经关掉了，理由见下——所以 Lead 的队友拿到的成员纪律来自**文本遮蔽**，不是来自挂载本预设。
 
 | 谁 | 怎么到这儿 | 预设真的换了吗 |
 |---|---|---|
-| Lead 派出的**普通子代理** | Lead 的委派行带 `agentPreset: qiushi-team-member` | **是**，`composedPreset(child.ctx)` 就是它 |
+| 用户手动选择本预设 | 模式选择器 | **是**，整个组合就是本包 |
 | Lead 派出的 **`spawn_teammate` 队友** | 名册不转发预设，队友继承 Lead；Lead 侧的 `qiushi-team-role` 行在队友 scope 上遮蔽同名段落 | **不是**，只是纪律文本被换掉 |
 
 第二条是 Harness 的现状：`SpawnTeammateRequest` 没有预设字段，`spawnAdmitted` 调 `startActivation`
@@ -25,6 +26,8 @@
 
 所以本包自己声明它需要的一切，`npm run check` 断言 Team 工具行（`send_message` 是返回通道）与
 `ask_user` / `todo` / 文件与 shell 工具面都在。少了任何一项，两道门之一会先失败。
+
+这条自足性现在还有第二个用处：本包被**手动选中**时是唯一生效的组合，没有外层可退。
 
 ## 与 Lead 包共享什么，不共享什么
 
