@@ -3,10 +3,17 @@
  * make-preset.mjs — the ONLY writer of this bundle's cordis.patch.yml.
  *
  * This bundle is `dsh-qiushi-team` with one addition: a prompt row mounting
- * `src/discipline.js`, which carries the team-member discipline. Everything else is
- * inherited unchanged through that bundle's own `render` — the same single delegation
- * channel (`spawn_teammate`), the same five gated delegation rows, the same methodology
- * section at -400.
+ * `src/discipline.js`, which carries the team-member discipline. The methodology section
+ * at -400 and the rest of the composition come from that bundle's own `render` unchanged.
+ *
+ * The delegation surface is then narrowed to match the Lead bundle's, by reusing that
+ * bundle's two functions rather than restating what they do: the two zcode named subagent
+ * rows are removed, and the workflow engine plus its tool are gated. `spawn_teammate` ends
+ * up the only delegation channel here for the same reasons it is there — several subagent
+ * tools under one preset are one capability under several names, and a workflow run's
+ * workers join the CALLER's composition, so they would read the Lead discipline instead of
+ * this one. The two bundles must agree, because either can be the one that spawns a
+ * member.
  *
  * Deriving from `dsh-qiushi-team` rather than from `dsh-zcode-team` keeps one generator
  * for the methodology row: this bundle must land that row exactly as its parent does, and
@@ -43,6 +50,18 @@ import {
   PRESET as TEAM_PRESET,
   composePersona as composeTeamPersona,
 } from '../../dsh-zcode-team/scripts/make-preset.mjs'
+// The two removals this bundle needs are the lead bundle's own, so its function is reused
+// rather than reimplemented: `dropSubagentRows` already targets exactly the zcode named
+// subagents, and both bundles want the identical result.
+// Reused, not reimplemented: the lead bundle already removes exactly the two zcode named
+// subagents and gates exactly the two orchestration rows, which is what this bundle needs
+// too. `dsh-zcode-team`'s own `disableDelegationRows` cannot be used here — its fold-back
+// removes the gate text with `String.replace`, so it fails on any patch that already
+// carries a `disabled: true` line, as this one does.
+import {
+  dropSubagentRows,
+  gateOrchestrationRows,
+} from '../../dsh-qiushi-team-lead/scripts/make-preset.mjs'
 import { standardPlugins, standardSource } from '../../dsh-zcode/scripts/make-preset.mjs'
 import { delegationRows as layerDelegationRows, topRows as layerTopRows } from '../../dsh-zcode/scripts/layers.mjs'
 
@@ -200,7 +219,8 @@ export function annotateHeader(text) {
  * @returns the complete patch file text.
  */
 export function render(args) {
-  return annotateHeader(appendDisciplineRow(renamePreset(renderParent(args))))
+  const rest = gateOrchestrationRows(dropSubagentRows(renderParent(args)))
+  return annotateHeader(appendDisciplineRow(renamePreset(rest)))
 }
 
 const isMain = process.argv[1] !== undefined && resolve(process.argv[1]) === resolve(import.meta.filename)

@@ -36,6 +36,10 @@ import { PRESET as PARENT_PRESET } from '../../dsh-qiushi-team/scripts/make-pres
 import { PRESET as TEAM_PRESET, composePersona } from '../../dsh-zcode-team/scripts/make-preset.mjs'
 import { SECTION_NAME, SECTION_ORDER } from '../src/discipline.js'
 import * as LeadDiscipline from '../../dsh-qiushi-team-lead/src/discipline.js'
+import * as LeadBundle from '../../dsh-qiushi-team-lead/scripts/make-preset.mjs'
+// Read from the source of truth rather than redeclaring: this bundle deliberately reuses
+// those two lists, so a local copy would be a second definition of the same fact.
+const { DROPPED_SUBAGENT_ROWS, GATED_ORCHESTRATION_ROWS } = LeadBundle
 import { standardPlugins, standardSource } from '../../dsh-zcode/scripts/make-preset.mjs'
 import { delegationRows as layerDelegationRows, topRows as layerTopRows } from '../../dsh-zcode/scripts/layers.mjs'
 
@@ -139,6 +143,31 @@ check('text/methodology.md is byte-identical to the authored copy',
 check('the methodology row is still mounted',
   patch.split('\n').filter(line => line === '          - id: qiushi-methodology').length === 1)
 check('the persona still carries the Team delegation body', composePersona().includes('hand it to the Agent Team'))
+
+// 7. The delegation surface matches the Lead bundle's.
+//
+// `spawn_teammate` is the only delegation channel here for the same reasons it is there:
+// several subagent tools under one preset are one capability under several names, and a
+// workflow run's workers would join the caller's composition and read the WRONG
+// discipline. The two bundles must agree on this, because a member is spawned by a Lead
+// running the other preset, and a member that could delegate differently would make the
+// pair's behaviour depend on which one happened to spawn first.
+for (const id of DROPPED_SUBAGENT_ROWS) {
+  check('"' + id + '" is removed from the patch entirely',
+    !new RegExp(`^ {14}- id: ${id}$`, 'm').test(patch))
+}
+for (const id of GATED_ORCHESTRATION_ROWS) {
+  const gated = patch.match(new RegExp(`^ {14}- id: ${id}\\n {16}name: [^\\n]*\\n {16}disabled: true\\n`, 'm'))
+  check('"' + id + '" is gated', gated !== null)
+}
+check('no zcode named-subagent row survives under another id',
+  !/toolName: subagent_(?:explore|general)\b/.test(patch))
+check('the delegation group keeps no ungated subagent or workflow row',
+  (patch.match(/^ {14}- id: [^\n]+\n {16}name: [^\n]+\n(?! {16}disabled:)/gm) ?? [])
+    .every(entry => !/tool-subagent|workflow/.test(entry)))
+check('both bundles drop and gate the same row ids',
+  DROPPED_SUBAGENT_ROWS.join() === LeadBundle.DROPPED_SUBAGENT_ROWS.join()
+  && GATED_ORCHESTRATION_ROWS.join() === LeadBundle.GATED_ORCHESTRATION_ROWS.join())
 
 // 7. Idempotence.
 const { repo, file } = standardSource()

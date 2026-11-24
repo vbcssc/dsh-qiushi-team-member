@@ -277,24 +277,12 @@
                   toolName: subagent_fork
               - id: workflow-ptc
                 name: '@deepseek-ai/dsh-workflow-ptc'
+                disabled: true
                 config:
                   provider: spawn
               - id: tool-workflow
                 name: '@deepseek-ai/dsh-tool-workflow'
-              - id: tool-subagent-zcode-explore
-                name: '@deepseek-ai/dsh-tool-subagent'
                 disabled: true
-                config:
-                  provider: spawn
-                  toolName: subagent_explore
-                  maxDepth: 1
-              - id: tool-subagent-zcode-general
-                name: '@deepseek-ai/dsh-tool-subagent'
-                disabled: true
-                config:
-                  provider: spawn
-                  toolName: subagent_general
-                  maxDepth: 1
           - id: tool-ask-user
             name: '@deepseek-ai/dsh-tool-ask-user'
           - id: tool-todo
