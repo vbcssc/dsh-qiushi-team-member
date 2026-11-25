@@ -170,7 +170,7 @@ export function annotateHeader(text) {
     '#',
     '# This bundle also mounts qiushi-methodology (dsh-qiushi-team/methodology): the',
     '# 求是 methodology as one always-on prompt section at order -400, before the persona.',
-    '# Its text is text/methodology.md, copied from dsh-qiushi-ptc-team by npm run preset;',
+    '# Its text is text/methodology.md, copied from dsh-qiushi by npm run preset;',
     '# scripts/check-patch.mjs fails when the two copies differ.',
   ].join('\n')
   if (!text.includes(anchor)) throw new Error('inherited methodology header note not found in render output')
