@@ -30,10 +30,12 @@ import {
   METHODOLOGY_SOURCE,
   PRESET,
   PRESET_PATH,
+  TEAM_DELEGATION_FILE,
   render,
 } from './make-preset.mjs'
 import { PRESET as PARENT_PRESET } from '../../dsh-qiushi-team/scripts/make-preset.mjs'
-import { PRESET as TEAM_PRESET, composePersona } from '../../dsh-zcode-team/scripts/make-preset.mjs'
+import { PRESET as TEAM_PRESET } from '../../dsh-zcode-team/scripts/make-preset.mjs'
+import { PERSONA_FILE, composePersona } from '../../dsh-qiushi/scripts/make-preset.mjs'
 import { SECTION_NAME, SECTION_ORDER } from '../src/discipline.js'
 import * as LeadDiscipline from '../../dsh-qiushi-team-lead/src/discipline.js'
 import * as LeadBundle from '../../dsh-qiushi-team-lead/scripts/make-preset.mjs'
@@ -44,6 +46,11 @@ import { standardPlugins, standardSource } from '../../dsh-zcode/scripts/make-pr
 import { delegationRows as layerDelegationRows, topRows as layerTopRows } from '../../dsh-zcode/scripts/layers.mjs'
 
 const patch = readFileSync(PRESET_PATH, 'utf8')
+/** This bundle's persona: dsh-qiushi's Chinese base with the Team delegation body spliced in. */
+const composedPersona = () => composePersona(
+  readFileSync(PERSONA_FILE, 'utf8'),
+  readFileSync(TEAM_DELEGATION_FILE, 'utf8'),
+)
 const methodology = readFileSync(METHODOLOGY_FILE, 'utf8')
 const discipline = readFileSync(DISCIPLINE_FILE, 'utf8')
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
@@ -142,7 +149,7 @@ check('text/methodology.md is byte-identical to the authored copy',
   methodology === readFileSync(METHODOLOGY_SOURCE, 'utf8'))
 check('the methodology row is still mounted',
   patch.split('\n').filter(line => line === '          - id: qiushi-methodology').length === 1)
-check('the persona still carries the Team delegation body', composePersona().includes('hand it to the Agent Team'))
+check('the persona still carries the Team delegation body', composedPersona().includes('Agent Team'))
 
 // 7. The delegation surface matches the Lead bundle's.
 //
@@ -174,7 +181,7 @@ const { repo, file } = standardSource()
 const sourceText = readFileSync(file, 'utf8')
 const args = {
   plugins: standardPlugins(sourceText),
-  persona: composePersona(),
+  persona: composedPersona(),
   delegationRows: layerDelegationRows(),
   topRows: layerTopRows(),
   sourceText,

@@ -46,10 +46,10 @@ import {
   METHODOLOGY_SOURCE,
   render as renderParent,
 } from '../../dsh-qiushi-team/scripts/make-preset.mjs'
-import {
-  PRESET as TEAM_PRESET,
-  composePersona as composeTeamPersona,
-} from '../../dsh-zcode-team/scripts/make-preset.mjs'
+import { PRESET as TEAM_PRESET } from '../../dsh-zcode-team/scripts/make-preset.mjs'
+// The persona base and the delegation-body splicer come from dsh-qiushi: it authors the
+// Chinese text, and its anchors are the ones that text actually contains.
+import { PERSONA_FILE, composePersona } from '../../dsh-qiushi/scripts/make-preset.mjs'
 // The two removals this bundle needs are the lead bundle's own, so its function is reused
 // rather than reimplemented: `dropSubagentRows` already targets exactly the zcode named
 // subagents, and both bundles want the identical result.
@@ -71,6 +71,8 @@ export const PRESET_PATH = join(ROOT, 'cordis.patch.yml')
 export const METHODOLOGY_FILE = join(ROOT, 'text', 'methodology.md')
 /** Re-exported so a consumer does not have to know which bundle authors it. */
 export { METHODOLOGY_SOURCE }
+/** The Team delegation prose, authored in dsh-qiushi next to the persona it replaces a section of. */
+export const TEAM_DELEGATION_FILE = resolve(ROOT, '..', 'dsh-qiushi', 'text', 'persona-delegation-team.md')
 /** The member discipline prose this bundle ships. */
 export const DISCIPLINE_FILE = join(ROOT, 'text', 'member-discipline.md')
 
@@ -232,7 +234,7 @@ if (isMain) {
   // that composition unchanged, so the same inputs are forwarded verbatim.
   const args = {
     plugins: standardPlugins(sourceText),
-    persona: composeTeamPersona(),
+    persona: composePersona(readFileSync(PERSONA_FILE, 'utf8'), readFileSync(TEAM_DELEGATION_FILE, 'utf8')),
     delegationRows: layerDelegationRows(),
     topRows: layerTopRows(),
     sourceText,
