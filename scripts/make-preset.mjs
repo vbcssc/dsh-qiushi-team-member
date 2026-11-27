@@ -61,6 +61,7 @@ import { PERSONA_FILE, composePersona } from '../../dsh-qiushi/scripts/make-pres
 import {
   dropSubagentRows,
   gateOrchestrationRows,
+  gateZcodeRows,
 } from '../../dsh-qiushi-team-lead/scripts/make-preset.mjs'
 import { standardPlugins, standardSource } from '../../dsh-zcode/scripts/make-preset.mjs'
 import { delegationRows as layerDelegationRows, topRows as layerTopRows } from '../../dsh-zcode/scripts/layers.mjs'
@@ -264,7 +265,7 @@ const BASH_ROW_ANCHOR = [
 ].join('\n')
 
 export function render(args) {
-  const rest = gateOrchestrationRows(dropSubagentRows(renderParent(args)))
+  const rest = gateZcodeRows(gateOrchestrationRows(dropSubagentRows(renderParent(args))))
   return annotateHeader(appendDisciplineRow(renamePreset(appendPythonRow(rest))))
 }
 
